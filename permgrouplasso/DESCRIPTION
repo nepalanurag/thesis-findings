@@ -1,0 +1,25 @@
+Package: permgrouplasso
+Title: Permutation-Assisted Group Lasso for Stable Feature Selection
+Version: 0.1.0
+Authors@R: person("Anurag", "Nepal", email = "nepalanurag72@gmail.com",
+    role = c("aut", "cre"),
+    comment = "San Francisco State University")
+Description: Implements the permutation-assisted group lasso: features are
+    grouped by correlation structure, group penalties are adapted from
+    univariate signal strength, and selection is calibrated with
+    permutation-decoy controls under a knockoff-plus style false discovery
+    rate rule. Includes consensus grouping, shrunk adaptive weights, and
+    stability selection for reproducible selections from multi-modal data.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1
+Imports:
+    grpreg,
+    glmnet
+Suggests:
+    testthat (>= 3.0.0),
+    knitr,
+    rmarkdown
+VignetteBuilder: knitr
+Config/testthat/edition: 3

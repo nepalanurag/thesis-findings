@@ -1,0 +1,100 @@
+---
+title: "Introduction to permgrouplasso"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Introduction to permgrouplasso}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(permgrouplasso)
+```
+
+## The problem
+
+When each sample is measured on thousands of correlated features (genes,
+methylation probes), we want the small subset that actually matters for an
+outcome. The lasso ignores correlation structure; plain group lasso is
+unstable and often selects biologically empty sets. `permgrouplasso`
+implements the permutation-assisted group lasso:
+
+1. **Groups** from the correlation structure (Spearman + Ward.D2 clustering),
+   so co-expressed features enter or leave as a unit.
+2. **Adaptive weights** from univariate signal: groups with strong univariate
+   association get smaller penalties.
+3. **Permutation-decoy calibration**: each feature is augmented with a
+   row-permuted copy as a control, and the regularization path is cut where a
+   knockoff-plus style empirical FDR bound holds (default q = 0.10).
+4. **Stabilization** (S1-S3): consensus groups, shrunk weights, and stability
+   selection across subsamples.
+
+## A synthetic example
+
+Simulate four correlated blocks of 20 features; only block 1 carries signal.
+
+```{r simulate}
+set.seed(42)
+n <- 150; p <- 80; bs <- 20
+X <- matrix(rnorm(n * p), n, p)
+for (b in 1:4) {
+  idx <- ((b - 1) * bs + 1):(b * bs)
+  shared <- rnorm(n)
+  X[, idx] <- sqrt(0.7) * shared + sqrt(0.3) * X[, idx]
+}
+colnames(X) <- paste0("G", 1:p)
+true <- paste0("G", 1:6)
+eta <- X[, true] %*% rep(2.0, 6)
+y <- rbinom(n, 1, 1 / (1 + exp(-eta)))
+```
+
+Run the fast pipeline (single-pass groups, weights, and permutation
+selection):
+
+```{r fit}
+fit <- paglasso(X, y, method = "fast", n_perm = 10, seed = 42)
+cat("selected:", length(fit$selected), "features\n")
+cat("recall of planted signals:", mean(true %in% fit$selected), "\n")
+```
+
+All six planted signals are recovered. The extra selections are their
+correlated block neighbors, which is the group lasso behaving as designed:
+it selects blocks, not isolated features.
+
+## Inspecting the pieces
+
+The pipeline is modular; every stage can be run and inspected separately.
+
+```{r pieces}
+groups <- define_groups(X)
+table(groups)  # group sizes
+
+w <- valid_adaptive_pen(X, y, groups)
+w  # penalty multipliers (mean 1); signal blocks get smaller penalties
+```
+
+For the stabilized analysis, swap in the S1-S3 stages:
+
+```{r full, eval = FALSE}
+fit_full <- paglasso(X, y, method = "full", seed = 42)
+```
+
+This runs consensus groups, shrunk adaptive weights, and stability selection
+over complementary half-subsamples. It costs more compute (B subsamples x
+inner permutations of group-lasso fits) and is the recommended pipeline for
+a final analysis.
+
+## Honest scope
+
+The permutation decoys are a heuristic, not model-X knockoffs: report
+selection frequencies and stability, not formal FDR guarantees. On pure
+noise with strong correlation blocks, a null block can occasionally pass the
+decoy filter, which is why the package judges selections on stability and
+external biological validation (see `enrichment()`) rather than selection
+alone.
+```
+
+```{r session, echo = FALSE}
+sessionInfo()
+```
