@@ -15,7 +15,7 @@ selection) makes the selections reproducible across data splits.
 
 ```r
 # install.packages("remotes")
-remotes::install_github("nepalanurag/permgrouplasso")
+remotes::install_github("nepalanurag/thesis-findings", subdir = "permgrouplasso")
 ```
 
 Requires R >= 4.0 and the `grpreg` package (installed automatically).
