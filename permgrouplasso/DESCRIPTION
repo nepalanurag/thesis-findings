@@ -7,8 +7,8 @@ Authors@R: person("Anurag", "Nepal", email = "nepalanurag72@gmail.com",
 Description: Implements the permutation-assisted group lasso: features are
     grouped by correlation structure, group penalties are adapted from
     univariate signal strength, and selection is calibrated with
-    permutation-decoy controls under a knockoff-plus style false discovery
-    rate rule. Includes consensus grouping, shrunk adaptive weights, and
+    permutation-decoy controls under a decoy-rate heuristic for choosing
+    lambda (no false discovery rate is claimed). Includes consensus grouping, shrunk adaptive weights, and
     stability selection for reproducible selections from multi-modal data.
 License: MIT + file LICENSE
 Encoding: UTF-8

@@ -1,13 +1,13 @@
 # permgrouplasso
 
 Permutation-assisted group lasso for stable feature selection from
-multi-modal data. Companion software for the paper "Stable multi-omic
-feature selection via permutation-assisted group lasso with FDR-targeted
-calibration" (Nepal, 2026).
+multi-modal data. Companion software for the paper "Stable Multi-Omic
+Feature Selection via Permutation-Assisted Group Lasso" (Nepal and He).
 
 The method: group features by correlation structure, adapt group penalties
 from univariate signal strength, and calibrate selection with
-permutation-decoy controls under a knockoff-plus style FDR rule. A
+permutation-decoy controls under a decoy-rate heuristic for choosing
+lambda (no false discovery rate is claimed). A
 three-stage stabilization (consensus groups, shrunk weights, stability
 selection) makes the selections reproducible across data splits.
 
@@ -40,7 +40,7 @@ final analyses; costs more compute).
 
 - `define_groups()` / `consensus_groups()` — correlation-based grouping (S1)
 - `valid_adaptive_pen()` / `shrunk_adaptive_pen()` — Wald-z weights (S2)
-- `perm_select()` — permutation-decoy selection with FDR targeting
+- `perm_select()` — permutation-decoy selection with a decoy-rate heuristic
 - `stab_select()` — stability selection wrapper (S3)
 - `enrichment()` — hypergeometric signature enrichment
 - `jaccard()` / `pairwise_jaccard()` — stability metrics
